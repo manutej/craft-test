@@ -124,7 +124,7 @@ too easy to tell. Whether it helps people plan and write better tests is not mea
 
 ## Work on it
 
-`npm run check` runs the lint, the map's laws, the port check and the tests (Node 18+, nothing to install). `npm run mutate` plants 35 bugs in the
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). `npm run check` runs the lint, the map's laws, the port check and the tests (Node 18+, nothing to install). `npm run mutate` plants 35 bugs in the
 checker and expects all of them to be caught. Edit `RULES.md` and `skills/`, then
 `npm run ports`. [How pages are made and kept](wiki/METHOD.md). [How it was evaluated](evals/README.md).
 
