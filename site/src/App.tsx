@@ -126,7 +126,7 @@ export default function App() {
             <div><dt className="font-display text-xl font-bold">Are the tests any good? 35 of 35 planted bugs caught.</dt>
               <dd className="mt-2 text-muted-foreground">We break our own checker on purpose and expect its tests to notice. Run it yourself: npm run mutate.</dd></div>
             <div><dt className="font-display text-xl font-bold">Who reviewed the map? No human tester yet.</dt>
-              <dd className="mt-2 text-muted-foreground">What sees what is judgement, written with AI and checked for consistency by a script. If a line is wrong, <a className={link} href={`${REPO_URL}/issues/new/choose`}>tell us which one</a>.</dd></div>
+              <dd className="mt-2 text-muted-foreground">What sees what is judgement, written with AI and checked for consistency by a script. Do you test for a living? <a className={link} href="/review/index.html">Tell us where we are wrong</a>.</dd></div>
           </dl>
         </Section>
 

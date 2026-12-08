@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Testing Atlas Review</title>
+<meta name="claude:search" content="A twenty-minute review form for senior test engineers. The reader agrees or disagrees with six claims about what testing techniques miss, answers six questions about their last year of testing, and copies the answers to send back. One calm column, dark ink with gold and teal.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap">
+<style>
+/* VOICE a colleague asking for an honest opinion
+   IDEA a review sheet: claims to mark, then questions with room to write
+   PICTURE the first claim, ready to be marked
+   COLOUR the craft family: ink, warm paper, gold, teal, red. TYPE Hanken Grotesk
+   LAYOUT one column; a bar at the bottom holds progress and Copy */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0c0b0a);--card:light-dark(#fff,#171511);--ink:light-dark(#211f1c,#f4efe7);--dim:light-dark(#625c54,#a9a399);--line:light-dark(#d9d3c7,#3a352d);--gold:light-dark(#86601a,#e2b65a);--teal:light-dark(#1b6f67,#43c9bc);--red:light-dark(#b3302c,#e76a66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+main{max-width:760px;margin:auto;padding:clamp(28px,5vw,60px) 20px}
+h1{font-size:clamp(34px,6vw,50px);line-height:1.06;letter-spacing:-.025em;font-weight:800;margin:0 0 14px;text-wrap:balance}h2{font-size:28px;line-height:1.15;letter-spacing:-.015em;margin:56px 0 6px}
+p{margin:0 0 12px}a{color:var(--gold)}.dim{color:var(--dim)}
+textarea,input[type=text]{width:100%;font-family:inherit;font-size:16px;line-height:1.5;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:11px 13px}textarea{min-height:84px;resize:vertical}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+
+<h1>Tell us where we're wrong about testing</h1>
+<p>craft-test is an open-source guide that teaches people and AI agents to test like a senior test engineer. Its map says which techniques can find which failures. It was written with AI, and no working tester has checked it yet. That's where you come in.</p>
+<p class="dim">About 20 minutes. Any order, skip what you like. Your answers stay in this browser until you copy them and send them back. Please leave out names and anything confidential.</p>
+<p><a href="https://craft-test-seven.vercel.app/atlas/index.html">See the map first</a>, if you want the whole picture. Switch on what your team does and look at what's left.</p>
+
+<style>
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:22px 0 24px}legend{display:contents}.claim{font-size:21px;line-height:1.3;font-weight:600;display:block;margin-bottom:4px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.pick label{position:relative;min-height:44px;display:flex;align-items:center;padding:0 18px;border:1px solid var(--line);border-radius:22px;cursor:pointer}.pick label:hover{border-color:var(--gold)}.pick input{position:absolute;opacity:0;inset:0}.pick label:has(:checked){font-weight:600;border-color:currentColor;background:var(--card)}.pick .a:has(:checked){color:var(--teal)}.pick .d:has(:checked){color:var(--red)}.pick .m:has(:checked){color:var(--gold)}.pick label:has(:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.q{border-top:1px solid var(--line);padding:22px 0 24px}.q label{display:block;font-size:20px;line-height:1.35;font-weight:600;margin-bottom:10px}
+</style>
+<h2>Six claims from the map</h2>
+<p class="dim">We picked the ones most likely to start an argument. A case you have seen is worth more than a rule.</p>
+<form id="f"><div id="claims"></div>
+<h2>Six questions about your last year</h2>
+<p class="dim">We'll check each answer against the guide. Where it had nothing useful for you, we have a gap to fill.</p>
+<div id="qs"></div>
+<h2>Last one</h2><div class="q" style="border:0;padding-top:10px"><label for="miss">What would make you close this and never come back?</label><textarea id="miss"></textarea></div>
+<div class="q"><label for="who">What do you test, and for how long have you done it?</label><input type="text" id="who" placeholder="Payments, 12 years"></div></form>
+
+<style>
+.out{border-top:1px solid var(--line);padding-top:24px}.out textarea{min-height:200px;font-size:14px;margin-top:10px}
+.bar{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom))}.bar div{max-width:720px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}.bar button{font:600 16px "Hanken Grotesk",system-ui,sans-serif;min-height:46px;padding:0 22px;border:0;border-radius:6px;background:var(--gold);color:var(--bg);cursor:pointer;flex:none}
+</style>
+<section class="out" id="send"><h2 style="margin-top:0">Send it back</h2><p>Copy your answers and send them to the person who gave you this page. Happy for anyone to read them? Post them as a <a href="https://github.com/manutej/craft-test/issues/new/choose">public issue on GitHub</a> instead.</p><label for="text" class="dim">Your answers as text</label><textarea id="text" readonly></textarea></section>
+</main>
+<div class="bar"><div><span id="n" role="status">0 of 12 answered</span><button type="button" id="copy">Copy my answers</button></div></div>
+
+<script>
+{
+const CLAIMS=[
+['contract','Contract tests will not catch two services reading the same value differently.','One sends 10 and means euros. The other reads 10 and means cents. The shape is right on both sides.'],
+['journeys','A few end-to-end journeys will not show that one customer can read another’s data.','Each journey logs in as one person and behaves.'],
+['mutation','Mutation testing cannot tell you that the expected value itself is wrong.','A test that enforces a bug can still kill every mutant.'],
+['explore','Exploratory sessions are not a way to find two users corrupting the same record.','You might get lucky. We say don’t count on it.'],
+['canary','A staged rollout will not show you that permissions are broken.','No errors, no slowdown. Someone just sees too much.'],
+['fuzz','Fuzzing an API from its schema will not find broken permissions.','The schema says what a valid request looks like, not who may send it.']];
+const QS=[
+['q11','Tell me about the last requirement that turned out to mean two things. Who found out, when, and what did it cost?'],
+['q21','Describe the last test you trusted that turned out to check nothing. How did you find out?'],
+['q31','Walk me through your last “it’s just flaky”. What was it really?'],
+['q41','What exactly did you say or send before the last release you were nervous about?'],
+['q53','Tell me about the last upgrade of something you did not write. How did you decide it was safe?'],
+['q61','Which bug reached customers twice, in a different disguise?']];
+const $=id=>document.getElementById(id),KEY='craft-test-review-1';
+$('claims').innerHTML=CLAIMS.map(([id,c,why])=>`<fieldset><legend><span class="claim">${c}</span></legend><span class="dim">${why}</span><div class="pick">${[['a','Agree'],['m','It depends'],['d','Disagree']].map(([k,t])=>`<label class="${k}"><input type="radio" name="${id}" value="${t}">${t}</label>`).join('')}</div><textarea id="${id}" aria-label="What have you seen?" placeholder="What have you seen?"></textarea></fieldset>`).join('');
+$('qs').innerHTML=QS.map(([id,q])=>`<div class="q"><label for="${id}">${q}</label><textarea id="${id}"></textarea></div>`).join('');
+const fields=[...CLAIMS.map(c=>c[0]),...QS.map(q=>q[0]),'miss','who'],val=id=>$(id).value.trim(),mark=id=>document.querySelector(`input[name="${id}"]:checked`)?.value||'';
+const update=()=>{
+  const c=CLAIMS.filter(([id])=>mark(id)||val(id)),q=QS.filter(([id])=>val(id)),n=c.length+q.length;
+  $('n').textContent=`${n} of 12 answered`;
+  $('text').value=['craft-test review',val('who')&&'About me: '+val('who'),...c.map(([id,t])=>`\n${t}\n> ${mark(id)||'No verdict'}${val(id)?'. '+val(id):''}`),...q.map(([id,t])=>`\n${t}\n> ${val(id)}`),val('miss')&&`\nWhat would make me close this and never come back?\n> ${val('miss')}`].filter(Boolean).join('\n');
+  try{localStorage.setItem(KEY,JSON.stringify({v:Object.fromEntries(fields.map(id=>[id,$(id).value])),m:Object.fromEntries(CLAIMS.map(([id])=>[id,mark(id)]))}))}catch{}
+};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){for(const id of fields)if(typeof s.v?.[id]==='string')$(id).value=s.v[id];for(const r of document.querySelectorAll('input[type=radio]'))r.checked=s.m?.[r.name]===r.value}}catch{}
+$('f').addEventListener('input',update);$('f').addEventListener('submit',e=>e.preventDefault());
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('text').value);$('n').textContent='Copied. Now send it back.'}catch{$('send').scrollIntoView();$('text').focus();$('text').select();$('n').textContent='Press Ctrl or Cmd and C to copy'}});
+update();
+}
+</script></body></html>

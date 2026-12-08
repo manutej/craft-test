@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "atlas": "node ../scripts/build-atlas.mjs && mkdir -p public/atlas && cp ../docs/atlas/index.html ../docs/atlas/data.js public/atlas/",
+    "atlas": "node ../scripts/build-atlas.mjs && mkdir -p public/atlas && cp ../docs/atlas/index.html ../docs/atlas/data.js public/atlas/ && cp -R ../docs/review public/",
     "dev": "npm run atlas && vite",
     "build": "npm run atlas && tsc --noEmit && vite build",
     "preview": "vite preview",

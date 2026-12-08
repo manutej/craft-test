@@ -2,6 +2,8 @@
 
 The most useful contribution is a disagreement from someone who tests for a living.
 
+**Short on time?** [The review page](https://craft-test-seven.vercel.app/review/index.html) takes about 20 minutes: six claims to argue with and six questions.
+
 ## Argue with the map
 
 Every cell in the atlas comes from [research/domain.json](research/domain.json): which technique sees which failure, may meet it, or is blind to it.
@@ -15,7 +17,7 @@ To change it yourself:
 
 ## Answer the interview
 
-[evals/INTERVIEW.md](evals/INTERVIEW.md) asks about your last year of testing. Twenty minutes, any order, skip freely. Where the skills had no answer
+[evals/INTERVIEW.md](evals/INTERVIEW.md) asks about your last year of testing. About 30 minutes, or 8 for the starred questions. Any order, skip freely. Where the skills had no answer
 for you, we have a gap. Leave out names and anything confidential.
 
 ## Change a skill
