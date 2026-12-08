@@ -1,0 +1,36 @@
+{
+  "name": "craft-test",
+  "owner": {
+    "name": "CETI — Center for Educational Technology Innovations",
+    "email": "cetiaiservices@gmail.com"
+  },
+  "description": "Senior test-engineer guardrails for people and AI agents. Six laws and an eight-step process that stay on, fourteen skills plus a router that load on demand, playbooks and a sourced wiki behind them, /test-plan and /test-review, and an operadic-testing checker that finds which part, seam or hidden coupling broke.",
+  "plugins": [
+    {
+      "name": "craft-test",
+      "source": "./",
+      "description": "Senior test-engineer guardrails for people and AI agents. Six laws and an eight-step process that stay on, fourteen skills plus a router that load on demand, playbooks and a sourced wiki behind them, /test-plan and /test-review, and an operadic-testing checker that finds which part, seam or hidden coupling broke.",
+      "version": "0.1.0",
+      "author": {
+        "name": "CETI — Center for Educational Technology Innovations"
+      },
+      "homepage": "https://cetiai.co",
+      "license": "MIT",
+      "category": "Testing",
+      "keywords": [
+        "testing",
+        "test-strategy",
+        "qa",
+        "test-review",
+        "flaky-tests",
+        "contract-testing",
+        "exploratory-testing",
+        "playwright",
+        "pytest",
+        "junit",
+        "agentic-coding",
+        "guardrails"
+      ]
+    }
+  ]
+}

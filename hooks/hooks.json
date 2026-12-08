@@ -1,0 +1,8 @@
+{
+  "description": "Puts the one-page rules into each session. Remove this file to load them only on demand.",
+  "hooks": {
+    "SessionStart": [
+      { "matcher": "startup|clear|compact", "hooks": [{ "type": "command", "command": "cat \"${CLAUDE_PLUGIN_ROOT}/RULES.md\"", "timeout": 5 }] }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+---
+description: Make a one-page, risk-first test plan for a story, feature or change, with sourced expected results and an honest "not testing" list.
+---
+
+# /test-plan
+
+Subject: **${input:target}**
+
+Use the `craft-test:test-lead` skill in **plan** mode and return its plan format, on one page.
+
+1. Read the requirement and the public interface. Leave the implementation until the cases and expected values are written.
+2. Name failures and who they hurt, then rank them. Include what happens when a dependency is slow, wrong or gone.
+3. Work out each expected value and quote its source. If the requirement does not settle it, write `ASK` and both readings.
+4. Give each check the cheapest level that can see the failure. If several parts are involved, use `craft-test:operadic-testing`.
+5. Finish with the "not testing" list, the stop rule, and at most three questions for the product owner, the most valuable first.
+
+---
+
+# test-lead: one senior view instead of fourteen checklists
+
+If the six laws are not already in your context, read `../../RULES.md` first. Load only the skills the situation needs, usually two to four.
+
+## First, three questions
+
+1. **Who decides what with the answer, and when?** If unknown, assume "merge this change" and say so.
+2. **What is the worst thing that could happen if this is wrong?** Money, safety, identity, data loss, many users → full
+   process. Cosmetic → light touch.
+3. **What already exists?** Read the existing tests, the CI config and the last few bugs before proposing anything.
+
+## Mode A: plan
+
+Walk the steps in `../../wiki/PROCESS.md` at the size the risk deserves. Output:
+
+```
+Decision: <who decides what, when>
+Risks (ranked): 1. <failure → who is hurt>  2. …
+Checks: | risk | case | expected, and its source | level | real or stand-in | seen red? |
+Explore: <1 to 3 charters>
+Not testing: <what, why, who accepts it>
+Stop when: <condition>
+```
+
+## Mode B: review
+
+Read in this order. Each question can make the later ones pointless.
+
+| | Question | Skill |
+|---|---|---|
+| 1 | Does it aim at the real risks? What is missing? | `risk-first-strategy` |
+| 2 | Where did each expected value come from? | `oracle-discipline` |
+| 3 | Could each check fail? Would it, for the bug it is named after? | `suite-strength` |
+| 4 | Was anything weakened, skipped, retried or re-baselined? | `agent-written-tests`, `release-evidence` |
+| 5 | Are the cases the right ones: edges, errors, states, combinations? | `case-design` |
+| 6 | Right level? Are the stand-ins honest? Is every seam checked? | `right-level`, `operadic-testing` |
+| 7 | Same answer every time? | `determinism` |
+| 8 | Anything specific to a service, a UI or a quality attribute? | `service-testing`, `ui-testing`, `quality-attributes` |
+| 9 | Is the problem really time, roles, users or numbers? | `testing-as-work` |
+
+**Reading order:** the requirement; work out three expected values yourself; the test *diff*, only for things removed or loosened; the
+code; the tests in full. In any other order the code or the tests tell you what to think. Then look for what is *absent*.
+
+For gaps in a whole approach, ask the map: `node ../../scripts/atlas.mjs gaps --have unit,mocked,journeys` lists what gets past those
+techniques, worst first, and what to add next.
+
+Run the suite if you can. If you cannot, the best verdict is *enough on reading, not run*. A plan has nothing to run; judge it as a plan.
+
+## Verdict
+
+```
+## Verdict: ENOUGH / ENOUGH ON READING, NOT RUN / ENOUGH WITH FIXES / NOT ENOUGH   (for: <the decision>)
+<one sentence>
+
+## Must fix
+1. [skill · rule · HIGH] file:line: what is wrong → what bug gets through → the fix
+## Should fix
+## Missing (no line to point at)
+## Good, keep doing          (one or two lines, only if true)
+## What this review did not look at
+```
+
+- Rank by *what gets through* times *how likely*, not by how ugly the test is.
+- Report each root cause once, under the first question that catches it.
+- Every finding names a concrete bug that would pass. If you cannot name one, it is a nit or it is nothing.
+- Do not report correct but unusual practice. See the table below.
+
+## When the skills disagree
+
+| Tension | Resolution |
+|---|---|
+| "Test more" and "keep the suite small" | Add where risk is uncovered; delete where two checks fail for the same reasons. |
+| "Use real neighbours" and "be fast and deterministic" | Real if it is in-process or in a container. Fake beyond that, with a stand-in check. |
+| "Never test implementation" and "this algorithm is hard" | A complex pure unit has its own contract. Test that. |
+| "Expected values come from outside" and "legacy code has no spec" | A characterisation test is allowed. Label it: it records what is, not what is right. |
+| "No golden files" and "the output is huge" | Golden file, plus a named approver and a readable diff. |
+| "One assertion per test" and "this is one behaviour" | One *behaviour* per test. Several assertions about it are fine. |
+| "No duplication" and "tests should read top to bottom" | In tests, clear beats DRY. Share builders, not stories. |
+| "No retries" and "people are blocked" | The retry policy in `determinism` DT1. One policy, everywhere. |
+

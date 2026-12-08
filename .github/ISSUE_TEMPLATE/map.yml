@@ -1,0 +1,12 @@
+name: A cell on the map is wrong
+description: A technique sees, misses or may meet a failure, and the map says otherwise.
+labels: [map]
+body:
+  - type: input
+    id: cell
+    attributes: { label: Which technique and which failure?, placeholder: "Contract tests / Two sides read the same value differently" }
+    validations: { required: true }
+  - type: textarea
+    id: seen
+    attributes: { label: What have you seen happen?, description: A real case is worth more than an opinion. Leave out names and anything confidential. }
+    validations: { required: true }

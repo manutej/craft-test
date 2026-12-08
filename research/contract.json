@@ -1,0 +1,54 @@
+{
+  "question": "What can go wrong with software, who or what can see it, what is blind to it, and how does that reach a decision?",
+  "types": {
+    "Place": "where a failure lives",
+    "Setting": "where a technique runs",
+    "Failure": "something a user, customer or operator would suffer, or a fault in the tests themselves",
+    "Technique": "a way of looking",
+    "Oracle": "what lets you say: that is wrong",
+    "Evidence": "what a technique leaves behind",
+    "Decision": "what somebody does with the evidence",
+    "Trap": "a comfortable belief that hides failures",
+    "Incident": "a documented failure in the world",
+    "Step": "a step of the testing process",
+    "Artefact": "what one step hands to another",
+    "Page": "a page of the plugin"
+  },
+  "relations": {
+    "livesAt":   { "from": "Failure",   "to": "Place",     "min": 1, "max": 1 },
+    "reaches":   { "from": "Setting",   "to": "Place",     "min": 1 },
+    "runsIn":    { "from": "Technique", "to": "Setting",   "min": 1 },
+    "sees":      { "from": "Technique", "to": "Failure",   "min": 1, "note": "built to find it" },
+    "mayMeet":   { "from": "Technique", "to": "Failure",   "min": 0, "note": "finds it only with luck" },
+    "blindTo":   { "from": "Technique", "to": "Failure",   "min": 1, "note": "people expect it to find this, and it does not" },
+    "judgedBy":  { "from": "Technique", "to": "Oracle",    "min": 1 },
+    "leaves":    { "from": "Technique", "to": "Evidence",  "min": 1 },
+    "informs":   { "from": "Evidence",  "to": "Decision",  "min": 1 },
+    "hides":     { "from": "Trap",      "to": "Failure",   "min": 1 },
+    "brokenBy":  { "from": "Trap",      "to": "Technique", "min": 1 },
+    "cameAs":    { "from": "Incident",  "to": "Failure",   "min": 1 },
+    "takes":     { "from": "Step",      "to": "Artefact",  "min": 0 },
+    "gives":     { "from": "Step",      "to": "Artefact",  "min": 1 },
+    "taughtIn":  { "from": "Technique", "to": "Page",      "min": 1 }
+  },
+  "laws": [
+    { "id": "M1", "name": "Typed",              "law": "Every edge joins the types its relation declares, and every id is unique and exists." },
+    { "id": "M2", "name": "No unseen failure",  "law": "Every failure is seen by at least one technique; one that cannot be undone is seen by at least two, with different oracles or in different settings, or is declared a single line of defence with the reason." },
+    { "id": "M3", "name": "Reach",              "law": "If a technique sees a failure, some setting it runs in reaches the place where that failure lives. (Both routes from technique to place must agree.)" },
+    { "id": "M4", "name": "Everything is blind","law": "Every technique is blind to something, and never both sees and is blind to the same failure." },
+    { "id": "M5", "name": "Reaches a decision", "law": "From every technique there is a path through evidence to a decision. Every decision has evidence." },
+    { "id": "M6", "name": "Closed process",     "law": "Every artefact is given by a step and taken by a step. The process returns to its start." },
+    { "id": "M7", "name": "Traps open",         "law": "For every failure a trap hides, some technique that breaks the trap sees that failure." },
+    { "id": "M8", "name": "Incidents explained","law": "Every incident has a source, and every failure it came as is on the map." },
+    { "id": "M9", "name": "Outside yardsticks", "law": "Every item of every outside yardstick points to a page or a node, or is excluded with a reason." },
+    { "id": "M10","name": "Traced",             "law": "Every playbook in the plugin is on the map, and every page on the map exists." }
+  ],
+  "gates": [
+    "1. Types, relations and laws are fixed before content.",
+    "2. Yardsticks come from outside: published syllabuses, standards and guides, with their own headings.",
+    "3. The map passes M1 to M9 before a skill is written or changed.",
+    "4. Skills are written from the map; M10 ties them to it.",
+    "5. Someone who did not write the map attacks it. Their findings are recorded in FINDINGS.md."
+  ],
+  "honesty": "The edges sees, mayMeet and blindTo are judgements, not measurements. They were written by an AI from practice and the listed sources, then attacked by a separate reviewer. Argue with them; the file is meant to be edited."
+}

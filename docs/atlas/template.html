@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Testing Atlas</title>
+<meta name="claude:search" content="An interactive map of software testing for test engineers. Switch on the techniques your team uses and a field of 57 failures shows which ones still get past you, what to add next, and which comfortable beliefs hide them. Includes real incidents, the testing process, a completeness check against five syllabuses and standards, and a readable handbook. Dark navy field of coloured cells, like a weather chart.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@800&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+/* VOICE work, for people who test for a living
+   IDEA a weather chart of risk: hot cells are what reaches your users
+   PICTURE the field: ten places, 57 failures, coloured by what your suite can see
+   COLOUR navy ground in both themes; red, orange, yellow get past you; blue is luck; teal is seen
+   TYPE Red Hat Display 800 + Red Hat Text
+   LAYOUT laptop: title and counts, field across, switches and next moves under it; phone: rows of small cells */
+:root{color-scheme:dark;--bg:#0b1433;--p:#131f48;--q:#1c2b5e;--ink:#eef2ff;--dim:#aab6dc;--line:#2d3d78;--h3:#e8452c;--h2:#f08b45;--h1:#f7e463;--luck:#4c62e6;--seen:#1d6f78;--seenink:#c9f3f4;--go:#4fc1c6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px)}h2{font-size:clamp(26px,3vw,34px)}h3{font-size:19px;letter-spacing:-.01em}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--go)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:start;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.band{padding:clamp(24px,3.4vw,52px) max(4vw,16px)}.in{max-width:1320px;margin:auto}.alt{background:var(--p)}
+.dim{color:var(--dim)}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 40px;align-items:end;margin-bottom:16px}
+.top p{margin:8px 0 0;color:var(--dim)}
+.tally{display:flex;gap:26px}.tally div{font-size:14px;color:var(--dim);line-height:1.25}.tally b{display:block;font:800 clamp(34px,4.6vw,56px)/1 "Red Hat Display",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.tally .o b{color:#ff7a5f}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.pre button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;font-weight:500}.pre button:hover{border-color:var(--go)}.pre button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.field{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;min-height:540px}
+.col{display:flex;flex-direction:column;gap:3px}.col h3{font:700 13px/1.2 "Red Hat Text",sans-serif;letter-spacing:0;color:var(--dim);min-height:34px;display:flex;align-items:end;padding:0 2px 4px}
+.cell{flex:1 1 52px;padding:7px 8px;font-size:13px;line-height:1.24;border-radius:3px;display:flex;align-items:start;transition:opacity .18s,background .25s;overflow-wrap:break-word}
+.cell.o3{background:var(--h3);color:#fff;font-weight:700}.cell.o2{background:var(--h2);color:#2a1200;font-weight:500}.cell.o1{background:var(--h1);color:#2b2600}
+.cell.l{background:repeating-linear-gradient(135deg,var(--luck) 0 7px,#4054cf 7px 14px);color:#fff}.cell.s{background:var(--seen);color:var(--seenink)}
+.cell[aria-pressed=true]{outline:3px solid #fff;outline-offset:-3px}.field.hot .cell:not(.hit){opacity:.2}.field.hot .hit{box-shadow:0 0 0 3px #fff inset}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;margin:12px 0 0;font-size:14px;color:var(--dim)}.key span{display:flex;align-items:center;gap:7px}.key i{width:16px;height:16px;border-radius:3px;display:block}
+.why{margin-top:14px;background:var(--p);border-radius:6px;padding:16px 20px;display:grid;grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr));gap:10px 28px;min-height:132px}.why h3{margin-bottom:4px}.why b{display:block;font-size:14px;color:var(--dim);font-weight:500}.why ul{margin:2px 0 0;padding:0;list-style:none;font-size:15px;line-height:1.4}.why .have{color:var(--go);font-weight:700}.why>div:last-child .have{color:#ff8e76}
+@media(max-width:1080px){.field{grid-template-columns:repeat(5,minmax(0,1fr))}.why{grid-template-columns:repeat(3,minmax(0,1fr))}.why>div:first-child{grid-column:1/-1}}
+@media(max-width:640px){.top{grid-template-columns:1fr}.tally{gap:20px}.field{grid-template-columns:1fr;min-height:0;gap:7px}.col{flex-direction:row;flex-wrap:wrap;align-items:center}.col h3{width:112px;min-height:0;align-items:center;padding:0}.cell{flex:0 0 23px;width:23px;height:32px;padding:0;font-size:0}.why{grid-template-columns:1fr}.pre{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px}.pre button{flex:none}}
+</style>
+<header class="band"><div class="in">
+  <div class="top"><div><h1>What gets past your tests?</h1><p>Switch on what your team really does. Hot cells are failures nothing you do is built to find.</p></div>
+    <div class="tally" aria-live="polite"><div class="o"><b id="nO">0</b>get past you</div><div><b id="nL">0</b>found with luck</div><div><b id="nS">0</b>seen</div></div></div>
+  <div class="pre" id="pre" aria-label="Start from a typical team"></div>
+  <div class="field" id="field"></div>
+  <div class="key"><span><i style="background:var(--h3)"></i>gets past you, cannot be undone</span><span><i style="background:var(--h2)"></i>painful</span><span><i style="background:var(--h1)"></i>annoying</span><span><i style="background:var(--luck)"></i>found only with luck</span><span><i style="background:var(--seen)"></i>something you do is built to find it</span></div>
+  <div class="why" id="why" aria-live="polite"></div>
+</div></header>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px 48px}
+.grp{margin:16px 0 0}.grp>b{font-size:14px;color:var(--dim);font-weight:500}.sw{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sw button{min-height:40px;padding:7px 13px;border-radius:5px;background:var(--q);font-size:15px;line-height:1.25}.sw button:hover{background:#27397a}.sw button[aria-pressed=true]{background:var(--go);color:#04222a;font-weight:700}
+.next{list-style:none;margin:14px 0 0;padding:0;counter-reset:n}.next li{counter-increment:n}.next button{display:grid;grid-template-columns:38px minmax(0,1fr);width:100%;padding:12px 8px;border-bottom:1px solid var(--line);border-radius:4px}.next button:hover,.next button:focus-visible{background:var(--q)}.next button::before{content:counter(n);font:800 24px/1 "Red Hat Display",sans-serif;color:var(--go)}.next b{display:block}.next span{font-size:14px;color:var(--dim);line-height:1.35}
+@media(min-width:901px){.stay{position:sticky;top:20px;align-self:start}}
+@media(max-width:900px){.two{grid-template-columns:1fr}.stay{order:-1}}
+</style>
+<section class="band alt"><div class="in two">
+  <div><h2>What you do today</h2><div id="sw"></div></div>
+  <div class="stay"><h2>Best next moves</h2><p class="dim" style="margin:8px 0 0">Most harm newly seen for the effort. Point at one to see what it would light up; press to add it.</p><ol class="next" id="next"></ol></div>
+</div></section>
+
+<style>
+.traps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px;margin-top:18px}.traps button{width:100%;padding:13px 0;border-top:1px solid var(--line);display:block}.traps button:hover b,.traps button[aria-pressed=true] b{color:var(--go)}.traps b{font-size:18px;line-height:1.3}.traps span{display:block;font-size:14px;color:var(--dim);line-height:1.4;margin-top:3px}
+.inc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 48px;margin-top:20px}.inc h3{font-size:22px}.inc p{margin:6px 0}.inc .v{font-weight:700}.bad{color:#ff8e76}.ok{color:var(--go)}
+@media(max-width:900px){.traps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.traps,.inc{grid-template-columns:1fr}}
+</style>
+<section class="band"><div class="in"><h2>Comfortable beliefs that hide failures</h2><p class="dim" style="margin-top:8px">Press one to light up what it hides in the field above.</p><div class="traps" id="traps"></div></div></section>
+<section class="band alt"><div class="in"><h2>Would you have seen it?</h2><p class="dim" style="margin-top:8px">Four documented failures, judged against the techniques you have switched on.</p><div class="inc" id="inc"></div></div></section>
+
+<style>
+.laws{margin:16px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 40px}.laws b{display:block;font:800 21px/1.2 "Red Hat Display",sans-serif;letter-spacing:-.01em}.laws span{color:var(--dim);font-size:15px}
+.flow{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px 48px;margin-top:20px;align-items:center}.ring{width:100%;aspect-ratio:1}.ring circle{fill:var(--q);stroke:var(--line);stroke-width:2;transition:fill .2s}.ring text{fill:var(--ink);font:800 17px "Red Hat Display",sans-serif;text-anchor:middle;dominant-baseline:central}.ring .on circle{fill:var(--go)}.ring .on text{fill:#04222a}.ring .mid{font:500 14px "Red Hat Text",sans-serif;fill:var(--dim)}
+.steps{list-style:none;margin:0;padding:0}.steps li{display:grid;grid-template-columns:34px 130px minmax(0,1fr);gap:4px 10px;padding:9px 8px;border-bottom:1px solid var(--line);border-radius:4px}.steps li:hover,.steps li:focus-visible{background:var(--q)}.steps i{font:800 19px/1.3 "Red Hat Display",sans-serif;color:var(--go)}.steps span{color:var(--dim)}
+@media(max-width:900px){.laws{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:1fr}.ring{max-width:280px;margin:auto}}@media(max-width:560px){.laws{grid-template-columns:1fr}.steps li{grid-template-columns:30px minmax(0,1fr)}.steps span{grid-column:2}}
+</style>
+<section class="band"><div class="in"><h2>Six laws, and a process that comes back to its start</h2>
+  <ol class="laws"><li><b>Every test answers a question someone needs answered</b><span>Start from what could go wrong and who it hurts.</span></li><li><b>The expected result comes from outside the code</b><span>Never from running it and copying what it printed.</span></li><li><b>A check counts once it has been seen to fail</b><span>On the old code, or on a bug you planted.</span></li><li><b>Same code, same answer</b><span>Control time, chance, order, data and network.</span></li><li><b>Parts that pass do not make a whole that passes</b><span>Check the parts, every seam, and the whole.</span></li><li><b>Say what you know, how, and what you did not look at</b><span>High risk: the author is not the only judge.</span></li></ol>
+  <div class="flow"><svg class="ring" id="ring" viewBox="0 0 300 300" role="img" aria-label="Eight steps in a circle"></svg><ol class="steps" id="steps"></ol></div>
+</div></section>
+
+<style>
+.yard{margin-top:18px}.yard details{border-top:1px solid var(--line)}.yard summary{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 150px;gap:6px 24px;align-items:center;padding:13px 0;cursor:pointer;list-style:none}.yard summary::-webkit-details-marker{display:none}.yard summary:hover b{color:var(--go)}.bar{height:14px;background:var(--h1);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--go)}
+.items{columns:3 280px;column-gap:36px;padding:4px 0 18px;font-size:14px;line-height:1.4}.items div{break-inside:avoid;padding:4px 0}.items span{color:var(--dim);display:block}
+.mlaws{columns:2 380px;column-gap:48px;margin:14px 0 0;padding:0;list-style:none}.mlaws li{break-inside:avoid;padding:7px 0}
+@media(max-width:640px){.yard summary{grid-template-columns:1fr}}
+</style>
+<section class="band alt"><div class="in"><h2>How do we know the map is complete?</h2>
+  <p style="margin-top:10px">By holding it against lists we did not write. Each heading of five outside sources points to a place on the map, or is left out with a reason. Open one to check.</p>
+  <div class="yard" id="yard"></div>
+  <h3 style="margin-top:34px">Ten laws a script checks on every change</h3><ul class="mlaws" id="mlaws"></ul>
+  <h3 style="margin-top:30px">What this is not</h3>
+  <p style="margin-top:8px">The coloured cells rest on judgements, not measurements: written by an AI from practice and the listed sources, then held to the ten laws. No human test engineer has reviewed them yet. Every line sits in one file, <code>research/domain.json</code>, so you can argue with it and change it. A placed heading shows breadth, not depth.</p>
+</div></section>
+
+<style>
+.read{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px 44px;margin-top:18px}.tree{max-height:78vh;overflow:auto;padding-right:8px;font-size:15px}.tree input{width:100%;font:16px "Red Hat Text",sans-serif;padding:10px 12px;border-radius:5px;border:1px solid var(--line);background:var(--p);color:var(--ink);margin-bottom:10px}.tree a{display:block;padding:5px 8px;color:var(--ink);text-decoration:none;border-radius:4px}.tree a.k{padding-left:22px;color:var(--dim)}.tree a:hover{background:var(--q)}.tree a[aria-current]{background:var(--go);color:#04222a;font-weight:700}
+.doc{background:var(--p);border-radius:6px;padding:clamp(18px,3vw,38px);min-height:60vh}.doc h1{font-size:32px;margin-bottom:14px}.doc h2{font-size:23px;margin:28px 0 10px}.doc h3{margin:20px 0 8px}.doc p,.doc li{max-width:72ch}.doc ul,.doc ol{padding-left:22px}.doc li{margin:5px 0}.doc table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 16px}.doc th,.doc td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}.doc th{color:var(--dim);font-weight:500}.doc code{background:var(--q);padding:1px 5px;border-radius:3px;font-size:.9em;overflow-wrap:anywhere}.doc pre{background:var(--bg);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:13px;line-height:1.5}.doc pre code{background:none;padding:0;overflow-wrap:normal}.doc blockquote{margin:12px 0;padding:10px 18px;background:var(--q);border-radius:5px}
+@media(max-width:860px){.read{grid-template-columns:1fr}.tree{max-height:250px}}
+</style>
+<section class="band" id="handbook"><div class="in"><h2>The handbook</h2><p class="dim" style="margin-top:8px">Fifteen skills, their playbooks, and the evidence behind them. The same pages the plugin loads, one layer at a time.</p>
+  <div class="read"><nav class="tree" aria-label="Pages"><input id="q" type="search" placeholder="Search the handbook" aria-label="Search the handbook"><div id="tree"></div></nav><article class="doc" id="doc" tabindex="-1"></article></div>
+</div></section>
+<footer class="band alt"><div class="in"><p style="margin:0">Part of <a href="https://github.com/manutej/craft-test">craft-test</a>, open source under the MIT licence. Disagree with a cell? <a href="https://github.com/manutej/craft-test/issues/new/choose">Tell us which one</a>.</p></div></footer>
+
+<script src="data.js"></script>
+<script>
+{
+const {D,Y,C,P}=window.ATLAS,$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const F=D.failures.map(([id,name,at,harm])=>({id,name,at,harm})),T=D.techniques,tn=id=>T.find(t=>t.id===id);
+const PRE={'Unit, mocks, E2E':['unit','mocked','journeys'],'AI wrote the tests':['unit','mocked','static'],'Solid web team':['static','review','unit','boundaries','service','journeys','component','a11yscan','secscan','smoke','monitor','kept'],'Classic QA department':['explore','journeys','acceptance','tables','boundaries','devices','kept'],'Nothing yet':[]};
+let have=new Set(PRE['Unit, mocks, E2E']),pick='meaning',trap='';
+try{const s=JSON.parse(localStorage.getItem('atlas-have')||'null');if(Array.isArray(s)&&s.every(tn))have=new Set(s)}catch{}
+const mine=r=>f=>T.some(t=>have.has(t.id)&&t[r].includes(f.id)),state=f=>mine('sees')(f)?'s':mine('mayMeet')(f)?'l':'o';
+const weight=t=>F.filter(f=>state(f)!=='s'&&t.sees.includes(f.id)).reduce((n,f)=>n+f.harm*f.harm,0)/t.cost;
+const light=ids=>{$('field').classList.toggle('hot',!!ids);for(const c of $('field').querySelectorAll('.cell'))c.classList.toggle('hit',!!ids&&ids.includes(c.dataset.f))};
+const word={s:'something you do is built to find it',l:'you would find it only with luck',o:'it gets past you'};
+
+$('field').innerHTML=Object.entries(D.places).map(([k,n])=>`<div class="col"><h3>${esc(n)}</h3>${F.filter(f=>f.at===k).sort((a,b)=>b.harm-a.harm).map(f=>`<button class="cell" data-f="${f.id}" aria-label="${esc(f.name)}">${esc(f.name)}</button>`).join('')}</div>`).join('');
+$('pre').innerHTML=Object.keys(PRE).map(n=>`<button data-p="${n}">${n}</button>`).join('');
+$('sw').innerHTML=[...new Set(T.map(t=>t.group))].map(g=>`<div class="grp"><b>${esc(g)}</b><div class="sw">${T.filter(t=>t.group===g).map(t=>`<button data-t="${t.id}">${esc(t.name)}</button>`).join('')}</div></div>`).join('');
+$('traps').innerHTML=D.traps.map(t=>`<button data-trap="${t.id}"><b>“${esc(t.says)}”</b><span>Opened by: ${t.brokenBy.map(b=>esc(tn(b).name.toLowerCase())).join('; ')}</span></button>`).join('');
+
+const draw=()=>{
+  const n={s:0,l:0,o:0};
+  for(const c of $('field').querySelectorAll('.cell')){const f=F.find(x=>x.id===c.dataset.f),s=state(f);n[s]++;c.className='cell '+(s==='o'?'o'+f.harm:s);c.setAttribute('aria-pressed',f.id===pick);c.setAttribute('aria-label',f.name+': '+word[s])}
+  $('nO').textContent=n.o;$('nL').textContent=n.l;$('nS').textContent=n.s;
+  for(const b of $('sw').querySelectorAll('button'))b.setAttribute('aria-pressed',have.has(b.dataset.t));
+  for(const b of $('pre').children)b.setAttribute('aria-pressed',PRE[b.dataset.p].length===have.size&&PRE[b.dataset.p].every(x=>have.has(x)));
+  for(const b of $('traps').children)b.setAttribute('aria-pressed',b.dataset.trap===trap);
+  const next=T.filter(t=>!have.has(t.id)&&weight(t)>0).sort((a,b)=>weight(b)-weight(a)||a.id.localeCompare(b.id)).slice(0,6);
+  $('next').innerHTML=next.map(t=>{const fresh=F.filter(f=>state(f)!=='s'&&t.sees.includes(f.id));return `<li><button data-add="${t.id}"><div><b>${esc(t.name)}</b><span>${fresh.map(f=>esc(f.name)).join('. ')}. Effort: ${['','small','medium','large'][t.cost]}.</span></div></button></li>`}).join('')||'<li class="dim" style="padding:12px 0">Every failure on the map is seen by something you do. Now plant a bug and check.</li>';
+  const f=F.find(x=>x.id===pick),li=r=>{const l=T.filter(t=>t[r].includes(f.id));return l.length?l.map(t=>`<li class="${have.has(t.id)?'have':''}">${esc(t.name)}</li>`).join(''):'<li class="dim">none on the map</li>'},page=T.find(t=>t.sees.includes(f.id)).taughtIn[0],hit=D.incidents.filter(i=>i.cameAs.includes(f.id));
+  $('why').innerHTML=`<div><h3>${esc(f.name)}</h3><p class="dim" style="margin:0">Lives ${esc(D.places[f.at].toLowerCase())}; ${word[state(f)]}.${hit.length?' Seen at '+hit.map(i=>esc(i.name)).join('; ')+'.':''}</p><a href="#${slug(page)}">How to look for it</a></div><div><b>Built to find it</b><ul>${li('sees')}</ul></div><div><b>May meet it</b><ul>${li('mayMeet')}</ul></div><div><b>People expect these to find it. They don’t.</b><ul>${li('blindTo')}</ul></div>`;
+  $('inc').innerHTML=D.incidents.map(i=>{const parts=i.cameAs.map(id=>F.find(x=>x.id===id)),ok=parts.filter(x=>state(x)==='s').length;return `<div><h3>${esc(i.name)}</h3><p>${esc(i.what)}</p><p class="v ${ok===parts.length?'ok':'bad'}">${ok===parts.length?'Your techniques are built to find this.':ok?`You look for ${ok} of its ${parts.length} causes.`:'This would have got past you.'}</p><span class="dim">${parts.map(x=>esc(x.name)).join('. ')}.</span></div>`}).join('');
+  try{localStorage.setItem('atlas-have',JSON.stringify([...have]))}catch{}
+};
+const slug=p=>p.replace(/\.md$/,'').replace(/\/references\//,'-').replace(/\/SKILL$/,'').replace(/[^A-Za-z0-9]+/g,'-').toLowerCase();
+
+$('field').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b){pick=b.dataset.f;trap='';light(null);draw()}});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b){have=new Set(PRE[b.dataset.p]);trap='';light(null);draw()}});
+$('sw').addEventListener('click',e=>{const b=e.target.closest('button');if(b){have.has(b.dataset.t)?have.delete(b.dataset.t):have.add(b.dataset.t);draw()}});
+for(const [ev,on] of [['pointerover',1],['focusin',1],['pointerout',0],['focusout',0]])for(const id of ['next','sw'])$(id).addEventListener(ev,e=>{const b=e.target.closest('button');light(on&&b?tn(b.dataset.add||b.dataset.t).sees:null)});
+$('next').addEventListener('click',e=>{const b=e.target.closest('button');if(b){have.add(b.dataset.add);light(null);draw()}});
+$('traps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;trap=trap===b.dataset.trap?'':b.dataset.trap;draw();light(trap?D.traps.find(t=>t.id===trap).hides:null);if(trap)$('field').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+
+const S=D.steps,gives=s=>s.gives.map(a=>D.artefacts[a]).join('; ');
+$('ring').innerHTML=S.map((s,i)=>{const a=i/S.length*2*Math.PI-Math.PI/2;return `<g data-s="${i}"><circle cx="${150+112*Math.cos(a)}" cy="${150+112*Math.sin(a)}" r="27"/><text x="${150+112*Math.cos(a)}" y="${150+112*Math.sin(a)}">${i+1}</text></g>`}).join('')+'<text class="mid" x="150" y="141">exploration</text><text class="mid" x="150" y="160">runs alongside</text>';
+$('steps').innerHTML=S.map((s,i)=>`<li tabindex="0" data-s="${i}"><i>${i+1}</i><b>${esc(s.name)}</b><span>hands on ${esc(gives(s))}</span></li>`).join('');
+for(const [ev,on] of [['pointerover',1],['focusin',1],['pointerout',0],['focusout',0]])$('steps').addEventListener(ev,e=>{const l=e.target.closest('li');if(l)$('ring').querySelector(`[data-s="${l.dataset.s}"]`).classList.toggle('on',!!on)});
+
+const name=t=>F.find(f=>f.id===t)?.name??tn(t)?.name??P.find(p=>p.path===t)?.title??t;
+$('yard').innerHTML=Y.yardsticks.map(y=>{const out=y.items.filter(i=>i[2][0]==='-').length,n=y.items.length;return `<details><summary><b>${esc(y.name)}</b><div class="bar"><i style="width:${100*(n-out)/n}%"></i></div><span>${n-out} of ${n} placed</span></summary><div class="items">${y.items.map(([r,t,to])=>`<div>${esc(r)} ${esc(t)}<span>${to[0]==='-'?'Left out: '+esc(to.slice(1)):to.split(' + ').map(x=>esc(name(x))).join(' + ')}</span></div>`).join('')}</div></details>`}).join('');
+$('mlaws').innerHTML=C.laws.map(l=>`<li><b>${esc(l.name)}.</b> <span class="dim">${esc(l.law)}</span></li>`).join('');
+
+const tree=q=>{const hits=P.filter(p=>!q||(p.title+' '+p.html.replace(/<[^>]+>/g,' ')).toLowerCase().includes(q));$('tree').innerHTML=hits.map(p=>`<a class="${p.deep&&!q?'k':''}" href="#${p.id}" ${p.id===cur?'aria-current="page"':''}>${esc(p.title)}</a>`).join('')||'<p class="dim">No page mentions that.</p>'};
+let cur='rules';
+const route=first=>{const h=location.hash.slice(1),p=P.find(x=>x.id===h);if(p)cur=p.id;else if(!first)return;$('doc').innerHTML=P.find(x=>x.id===cur).html;tree($('q').value.trim().toLowerCase());if(p)$('handbook').scrollIntoView()};
+$('q').addEventListener('input',()=>tree($('q').value.trim().toLowerCase()));
+addEventListener('hashchange',()=>route(false));
+draw();route(true);
+}
+</script></body></html>

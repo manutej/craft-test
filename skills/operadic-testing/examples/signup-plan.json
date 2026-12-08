@@ -1,0 +1,80 @@
+{
+  "system": "signup",
+  "root": {
+    "in": { "input": { "type": "person.input", "sends": ["valid", "bad-email", "double-click"] } },
+    "out": {
+      "screen": { "type": "screen.message", "accepts": ["welcome", "fix-email", "already-registered", "try-again"] },
+      "email": { "type": "welcome.email", "accepts": ["one"] }
+    },
+    "check": "whole: a new person signs up, sees the welcome and gets one email",
+    "doesNotCompose": [
+      { "what": "user saved but message not queued", "check": "only the whole: kill the service between commit and enqueue" },
+      { "what": "focus moves to the error", "check": "only the whole: keyboard-only signup with a bad email" },
+      { "what": "p95 under a campaign peak", "accepted": "Maya, until the March campaign is planned" }
+    ],
+    "children": {
+      "form": {
+        "in": { "input": { "type": "person.input", "accepts": ["valid", "bad-email", "double-click"] }, "reply": { "type": "http.reply", "accepts": ["created", "invalid", "conflict", "error", "timeout"] } },
+        "out": { "request": { "type": "http.request", "sends": ["valid", "bad-email"] }, "screen": { "type": "screen.message", "sends": ["welcome", "fix-email", "already-registered", "try-again"] } },
+        "check": ["box: form shows each reply state", "box: form sends once on a double click"]
+      },
+      "network": {
+        "in": { "request": { "type": "http.request", "accepts": ["valid", "bad-email"] }, "reply": { "type": "http.reply", "accepts": ["created", "invalid", "conflict", "error"] } },
+        "out": { "request": { "type": "http.request", "sends": ["valid", "bad-email", "same-again"] }, "reply": { "type": "http.reply", "sends": ["created", "invalid", "conflict", "error", "timeout"] } },
+        "check": "box: gateway passes headers, limits and timeouts as configured"
+      },
+      "users": {
+        "in": { "request": { "type": "http.request", "accepts": ["valid", "bad-email", "same-again"], "sends": ["valid", "bad-email", "same-again"] } },
+        "out": {
+          "reply": { "type": "http.reply", "accepts": ["created", "invalid", "conflict", "error"], "sends": ["created", "invalid", "conflict", "error"] },
+          "event": { "type": "user.created", "accepts": ["new"], "sends": ["new"] }
+        },
+        "check": "whole: users service with a real database creates one user for the same request twice",
+        "doesNotCompose": [],
+        "children": {
+          "api": {
+            "in": { "request": { "type": "http.request", "accepts": ["valid", "bad-email", "same-again"] }, "result": { "type": "db.result", "accepts": ["saved", "duplicate-key", "lost-connection"] } },
+            "out": { "insert": { "type": "user.row", "sends": ["new", "duplicate"] }, "reply": { "type": "http.reply", "sends": ["created", "invalid", "conflict", "error"] }, "event": { "type": "user.created", "sends": ["new"] } },
+            "check": "box: api maps each database result to a reply"
+          },
+          "postgres": {
+            "in": { "insert": { "type": "user.row", "accepts": ["new", "duplicate"] } },
+            "out": { "result": { "type": "db.result", "sends": ["saved", "duplicate-key", "lost-connection"] } },
+            "check": "box: migrations apply and the unique index exists"
+          }
+        },
+        "wires": [
+          { "from": ".request", "to": "api.request" },
+          { "from": "api.insert", "to": "postgres.insert", "check": "seam: a second insert is refused by the real index" },
+          { "from": "postgres.result", "to": "api.result", "check": "seam: the driver's real errors are recognised" },
+          { "from": "api.reply", "to": ".reply" },
+          { "from": "api.event", "to": ".event" }
+        ],
+        "standIns": [{ "for": "postgres", "name": "inMemoryUsers", "check": "stand-in: in-memory and postgres stores agree" }]
+      },
+      "queue": {
+        "in": { "event": { "type": "user.created", "accepts": ["new"] } },
+        "out": { "event": { "type": "user.created", "sends": ["new", "duplicate", "late", "out-of-order"] } },
+        "check": "box: retention, retry and dead-letter settings are as intended"
+      },
+      "mailer": {
+        "in": { "event": { "type": "user.created", "accepts": ["new", "duplicate", "late", "out-of-order"] } },
+        "out": { "email": { "type": "welcome.email", "sends": ["one"] } },
+        "check": "box: mailer sends one email for a duplicate event",
+        "standIns": [{ "for": "external:email provider", "name": "fakeSmtp", "check": "stand-in: fake and provider sandbox agree, nightly" }]
+      }
+    },
+    "wires": [
+      { "from": ".input", "to": "form.input" },
+      { "from": "form.request", "to": "network.request", "check": "seam: form's request matches the published schema" },
+      { "from": "network.request", "to": "users.request", "check": "seam: users accepts what the gateway forwards" },
+      { "from": "users.reply", "to": "network.reply", "check": "seam: gateway forwards each error body" },
+      { "from": "network.reply", "to": "form.reply", "check": "seam: form reads real error bodies and a timeout" },
+      { "from": "users.event", "to": "queue.event", "check": "seam: the event is serialised as agreed" },
+      { "from": "queue.event", "to": "mailer.event", "check": "seam: mailer parses the producer's real bytes" },
+      { "from": "form.screen", "to": ".screen" },
+      { "from": "mailer.email", "to": ".email" }
+    ],
+    "standIns": [{ "for": "users", "name": "mockHandlers", "check": "stand-in: mock handlers and users service agree" }]
+  }
+}

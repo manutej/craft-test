@@ -1,0 +1,51 @@
+{
+  "system": "orders",
+  "root": {
+    "in": { "order": { "type": "order", "sends": ["normal", "discounted", "empty", "too-many", "retry"] } },
+    "out": { "outcome": { "type": "order.outcome", "accepts": ["placed", "refused"] } },
+    "check": ["whole: a discounted order charges the advertised price", "whole: a retried order charges once"],
+    "doesNotCompose": [
+      { "what": "stock is held and then the charge fails", "accepted": "example only; a real system needs this check" }
+    ],
+    "children": {
+      "checkout": {
+        "in": {
+          "order": { "type": "order", "accepts": ["normal", "discounted", "empty", "too-many", "retry"] },
+          "total": { "type": "money.cents", "accepts": ["positive", "zero"] },
+          "held": { "type": "reservation", "accepts": ["reserved", "refused"] }
+        },
+        "out": {
+          "line": { "type": "order.line", "sends": ["normal", "discounted", "empty", "too-many"] },
+          "hold": { "type": "stock.request", "sends": ["normal", "empty", "too-many", "retry"] },
+          "amount": { "type": "money.cents", "sends": ["positive", "zero", "retry"] },
+          "outcome": { "type": "order.outcome", "sends": ["placed", "refused"] }
+        },
+        "check": "box: checkout charges what pricing said, and nothing when refused"
+      },
+      "pricing": {
+        "in": { "line": { "type": "order.line", "accepts": ["normal", "discounted", "empty", "too-many"] } },
+        "out": { "total": { "type": "money.cents", "sends": ["positive", "zero"] } },
+        "check": "box: pricing rounds in the customer's favour"
+      },
+      "inventory": {
+        "in": { "hold": { "type": "stock.request", "accepts": ["normal", "empty", "too-many", "retry"] } },
+        "out": { "held": { "type": "reservation", "sends": ["reserved", "refused"] } },
+        "check": "box: inventory holds stock and ignores a retry"
+      },
+      "payments": {
+        "in": { "amount": { "type": "money.cents", "accepts": ["positive", "zero", "retry"] } },
+        "check": "box: payments charges once per order"
+      }
+    },
+    "wires": [
+      { "from": ".order", "to": "checkout.order" },
+      { "from": "checkout.line", "to": "pricing.line", "check": "seam: pricing prices every kind of line" },
+      { "from": "pricing.total", "to": "checkout.total", "check": "seam: pricing's total reaches the charge unchanged" },
+      { "from": "checkout.hold", "to": "inventory.hold", "check": "seam: inventory answers every kind of request" },
+      { "from": "inventory.held", "to": "checkout.held", "check": "seam: reserved is charged, refused is not" },
+      { "from": "checkout.amount", "to": "payments.amount", "check": "seam: one amount means the same on both sides" },
+      { "from": "checkout.outcome", "to": ".outcome" }
+    ],
+    "standIns": [{ "for": "inventory", "name": "fakeInventory", "check": "stand-in: fake and real inventory agree" }]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "craft-test",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "ports": "node scripts/gen-ports.mjs",
+    "map": "node scripts/atlas.mjs check",
+    "mutate": "node tests/mutate.mjs",
+    "atlas": "node scripts/build-atlas.mjs",
+    "test": "node --test tests/optest.test.mjs tests/validate.test.mjs tests/atlas.test.mjs",
+    "check": "npm run validate && npm run map && node scripts/gen-ports.mjs --check && npm test"
+  }
+}

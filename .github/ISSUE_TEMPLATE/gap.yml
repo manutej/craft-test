@@ -1,0 +1,11 @@
+name: Something is missing
+description: A testing situation you met that the skills had no good answer for.
+labels: [gap]
+body:
+  - type: textarea
+    id: situation
+    attributes: { label: What was the situation?, description: Leave out names and anything confidential. }
+    validations: { required: true }
+  - type: textarea
+    id: answer
+    attributes: { label: What did you do, and what should the advice be? }
