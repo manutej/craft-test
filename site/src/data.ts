@@ -211,12 +211,21 @@ const RAW = 'https://raw.githubusercontent.com/manutej/craft-test/main'
 export const PLATFORMS: Platform[] = [
   { id: 'claude-code', name: 'Claude Code', mark: 'C', tagline: 'The full plugin: 14 skills, the router, /test-plan and /test-review.', target: 'in a Claude Code session',
     command: '/plugin marketplace add manutej/craft-test\n/plugin install craft-test@craft-test', note: 'Then try /test-review on a pull request, or ask "what gets past our tests?"' },
-  { id: 'copilot', name: 'GitHub Copilot', mark: 'G', tagline: 'The rules plus per-topic instructions, for chat and code review.', target: '.github/',
-    command: 'npx degit manutej/craft-test/dist/github-copilot/.github .github', note: 'Already have a .github folder? degit stops rather than overwrite it. Copy the files across by hand.' },
+  { id: 'copilot', name: 'Copilot CLI', mark: 'G', tagline: 'The same full plugin: all the skills and both commands.', target: 'your terminal',
+    command: 'copilot plugin marketplace add manutej/craft-test\ncopilot plugin install craft-test@craft-test', note: 'VS Code: run "Chat: Install Plugin from Source" and enter https://github.com/manutej/craft-test' },
+  { id: 'copilot-team', name: 'Copilot for a team', mark: 'T', tagline: 'Commit one file and everyone on the repository gets the plugin, cloud agent included.', target: '.github/copilot/settings.json',
+    command: `{
+  "extraKnownMarketplaces": {
+    "craft-test": {
+      "source": { "source": "github", "repo": "manutej/craft-test" }
+    }
+  },
+  "enabledPlugins": { "craft-test@craft-test": true }
+}`, note: 'JetBrains, or plugins switched off? Copy dist/github-copilot/.github from the repository instead.' },
   { id: 'cursor', name: 'Cursor', mark: 'U', tagline: 'A project rule, always applied.', target: '.cursor/rules/craft-test.mdc',
     command: `mkdir -p .cursor/rules\ncurl -fsSL ${RAW}/dist/cursor/craft-test.mdc \\\n  -o .cursor/rules/craft-test.mdc` },
   { id: 'agents', name: 'Codex and AGENTS.md', mark: 'A', tagline: 'For any tool that reads AGENTS.md.', target: 'AGENTS.md',
-    command: `curl -fsSL ${RAW}/RULES.md >> AGENTS.md`, note: 'This adds to the file and keeps what is there. Only Claude Code loads the deeper pages by itself.' },
+    command: `curl -fsSL ${RAW}/RULES.md >> AGENTS.md`, note: 'This adds to the file and keeps what is there. The deeper pages load only where the plugin is installed.' },
   { id: 'map', name: 'Just the map', mark: 'M', tagline: 'No agent needed. Ask what your suite misses. Node 18 or later, nothing to install.', target: 'your terminal',
     command: 'git clone https://github.com/manutej/craft-test && cd craft-test\nnode scripts/atlas.mjs gaps --have unit,mocked,journeys' },
 ]

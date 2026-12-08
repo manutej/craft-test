@@ -105,10 +105,40 @@ Units and one end-to-end test already detect four of the five. The plan says **w
 /plugin install craft-test@craft-test
 ```
 
-**GitHub Copilot:** copy `dist/github-copilot/.github/` into your repository. If you have no `.github` folder yet:
+**GitHub Copilot CLI**
+
+```
+copilot plugin marketplace add manutej/craft-test
+copilot plugin install craft-test@craft-test
+```
+
+**GitHub Copilot in VS Code:** turn on `chat.plugins.enabled`, run **Chat: Install Plugin from Source** from the Command Palette, and enter
+`https://github.com/manutej/craft-test`.
+
+**GitHub Copilot for everyone on a repository,** cloud agent included: commit this as `.github/copilot/settings.json`, merged with what is there.
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "craft-test": { "source": { "source": "github", "repo": "manutej/craft-test" } }
+  },
+  "enabledPlugins": { "craft-test@craft-test": true }
+}
+```
+
+**GitHub Copilot without plugins** (JetBrains, code review, or plugins switched off by your organisation): copy `dist/github-copilot/.github/`
+into your repository. It holds the rules, short versions of the skills, and two prompts. If you have no `.github` folder yet:
 `npx degit manutej/craft-test/dist/github-copilot/.github .github`
+
+In Copilot the skills load when they are needed, but the one-page rules may not load at the start of a session as they do in Claude Code. To keep them
+always on, also add `RULES.md` to the repository's `.github/copilot-instructions.md`.
+
+The CLI install was run with Copilot CLI 1.0.122 on 8 December 2026: 15 skills and both commands load. The VS Code and repository-wide steps follow
+GitHub's and Microsoft's documentation and have not been run by us.
+
 **Cursor:** copy `dist/cursor/craft-test.mdc` to `.cursor/rules/`.
-**Anything else:** put `RULES.md` in `AGENTS.md` or the tool's rules file. Only Claude loads the nested pages by itself.
+
+**Anything else:** put `RULES.md` in `AGENTS.md` or the tool's rules file. The nested pages load only where the plugin is installed.
 
 ## With agentic-test-harness
 
